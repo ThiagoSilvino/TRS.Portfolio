@@ -25,5 +25,6 @@ try{
   }
   console.log('PASS: '+device.name+' grid, loaded images, pagination, search/themes, detail, theme graph, all nine similarity modes, full-collection neighbors, zoom and responsive width.');
  }
+ await call('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});await call('Page.navigate',{url:base+'/'});await waitFor("document.querySelector('h1')?.textContent.includes('THIAGO ROCHA SILVINO')");await call('Page.navigate',{url:base+'/projects/manitoba-curling'});await waitFor("document.querySelector('h1')?.textContent==='Manitoba Curling Centre'");console.log('PASS: existing portfolio homepage and project page render with the updated framework.');
  assert.equal(errors.length,0,errors.join('\n'));assert(!requests.some(x=>/\/api\/|:8765|\.local/.test(x)),'Private-server request detected');console.log('PASS: no private-server dependency or JavaScript errors. Browser emulation does not replace a physical-device check.');
 }catch(e){console.error('CHECK FAILED: '+e.stack);process.exitCode=1}finally{if(ws)ws.close();if(chrome){chrome.kill();await delay(250)}if(profile)try{fs.rmSync(profile,{recursive:true,force:true})}catch{}}
