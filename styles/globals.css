@@ -6,3 +6,53 @@ body { margin: 0; font-family: Arial, sans-serif; }
 @media (prefers-reduced-motion: reduce) {
   .landing-video { display: none !important; }
 }
+
+/* Homepage layout: these pages use plain CSS rather than a utility framework. */
+.portfolio-home {
+  box-sizing: border-box;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 48px);
+}
+.portfolio-home *, .portfolio-home *::before, .portfolio-home *::after {
+  box-sizing: border-box;
+}
+.portfolio-home section { padding: clamp(28px, 5vw, 64px) 0; }
+.portfolio-home h1 {
+  margin: 0;
+  font-size: clamp(28px, 4.2vw, 58px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.portfolio-home .mt-8 { margin-top: clamp(20px, 3vw, 32px); }
+.portfolio-home img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.portfolio-home .hero-image {
+  width: auto;
+  max-height: 72svh;
+  margin: 0 auto;
+}
+.portfolio-home .grid { display: grid; grid-template-columns: 1fr; gap: 28px; }
+.portfolio-home .grid > a { display: block; min-width: 0; color: inherit; text-decoration: none; }
+.portfolio-home .grid p { margin: 10px 0 0; font-size: 14px; color: #666; }
+.portfolio-home .text-center { text-align: center; }
+.portfolio-home a[aria-label="View full work (CTA)"] {
+  display: inline-block;
+  padding: 12px 24px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+.portfolio-home a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+@media (min-width: 640px) {
+  .portfolio-home .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1000px) {
+  .portfolio-home .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
