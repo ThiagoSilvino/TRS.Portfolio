@@ -1,7 +1,7 @@
 // pages/index.js
 export default function HomePage() {
   return (
-    <main>
+    <main className="portfolio-home">
       {/* Hero Section */}
       <section className="px-4 py-16 md:py-20">
         <div className="mx-auto max-w-screen-xl">
@@ -13,7 +13,7 @@ export default function HomePage() {
             <img
               src="/projects/featured/featuredbackground.png"
               alt="Featured hero"
-              className="w-full h-auto rounded-md"
+              className="hero-image w-full h-auto rounded-md"
               loading="eager"
             />
           </div>
