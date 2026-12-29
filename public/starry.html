@@ -23,7 +23,7 @@ main{display:grid;grid-template-columns:18% 64% 18%;align-items:center;position:
 <p id="info"></p><small>Hover or tap a point to trace its pair.</small></section></main>
 <footer><strong id="count" aria-live="polite">Loading sky…</strong><button id="reset">Reset view</button></footer>
 <aside><details><summary>Study assumptions · Sky to Ceiling</summary>
-The original Rhino study pairs 1,512 stars and Saturn with a provisional ceiling trace. The sky time and orientation are fixed. Rotation moves the camera only. The dome radius is 198.2 ft and vertical separation is illustrative. Gold lines show correspondence. Magnitude filters dimmer objects, spacing keeps higher-ranked points first, and density retains a percentage of the remaining study points. Context stars are excluded from counts. Concept only.</details></aside>
+The original Rhino study pairs 1,512 stars and Saturn with a provisional ceiling trace. The sky time and orientation are fixed. Rotation moves the camera only. The dome radius is 198.2 ft and vertical separation is illustrative. Gold lines show correspondence. Dashed teal marks the far side of the dome. Magnitude filters dimmer objects, spacing keeps higher-ranked points first, and density retains a percentage of the remaining study points. Context stars are excluded from counts. Concept only.</details></aside>
 <script>
 const $=id=>document.getElementById(id),canvas=$('diagram'),c=canvas.getContext('2d'),R=198.2,teal='#008579',ink='#172028',gold='#c68624'
 let data,points=[],focusName='Saturn',hits=[],scale
@@ -65,9 +65,32 @@ function draw(){
  }
  curve(u=>view(R*Math.cos(u),R*Math.sin(u),0),'#788683')
  curve(u=>[R*Math.cos(u/2),-R*Math.sin(u/2)],'#788683')
- const patch=data.edge.map(([x,y])=>{const k=Math.sqrt(2-(x*x+y*y)/(R*R));return sky(x*k,y*k)})
+ // Sample each plan segment before inverse Lambert mapping.
+ const patch=[]
+ for(let i=1;i<data.edge.length;i++){
+  const [x,y]=data.edge[i-1],[u,v]=data.edge[i]
+  const n=Math.ceil(Math.hypot(u-x,v-y))
+  for(let j=0;j<n;j++){
+   const X=x+(u-x)*j/n,Y=y+(v-y)*j/n
+   const q=(X*X+Y*Y)/(R*R),k=Math.sqrt(2-q),z=R*(1-q)
+   const front=.43*z>=.903*k*(X*S+Y*C)
+   patch.push({point:view(X*k,Y*k,z),front})
+  }
+ }
+ patch.push(patch[0])
  const floor=data.edge.map(p=>plan(...p))
- for(const path of [patch,floor]){line(path,teal,1);c.fillStyle='#00857909';c.fill()}
+ line(floor,teal,1);c.fillStyle='#00857909';c.fill()
+ // Break the outline at the silhouette, avoiding a fill across overlapping faces.
+ let start=0
+ for(let i=1;i<patch.length;i++){
+  if(patch[i].front!==patch[start].front||i===patch.length-1){
+   const front=patch[start].front
+   c.setLineDash(front?[]:[3,2])
+   line(patch.slice(start,i+1).map(p=>p.point),front?teal:'#008579aa',1)
+   start=i
+  }
+ }
+ c.setLineDash([])
  if($('context').checked)data.context.forEach(p=>dot(sky(...p),.52,'#69737699'))
  hits=[]
  const selected=points.find(s=>s[5]===focusName)||points[0]
