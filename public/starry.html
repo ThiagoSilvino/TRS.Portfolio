@@ -3,7 +3,7 @@
 <title>Starry Night | Thiago Silvino</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;padding:0 3vw;background:#faf9f5;color:#181c20;font:16px Arial,sans-serif;max-width:1800px}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:19px 0;border-bottom:1px solid;font-size:19px}a{color:inherit;text-decoration:none}
-main{display:grid;grid-template-columns:18% 64% 18%;align-items:center;position:relative}h1{letter-spacing:-.055em;font-size:clamp(34px,4vw,76px);margin:0 0 4px}h2{font-size:23px;letter-spacing:-.035em;border-bottom:1px solid;padding-bottom:12px;margin:26px 0 20px}small,p{font-size:14px;line-height:1.45;color:#51585a}p{margin:5px 0}label{display:block;margin:21px 0;font-size:15px}output{color:#00786f;font-variant-numeric:tabular-nums}input{accent-color:#008476;margin:12px 0 0;width:100%;cursor:pointer}input[type=checkbox]{width:18px;height:18px;margin:0}canvas{width:100%;height:clamp(490px,74vh,900px);touch-action:pan-y}footer{border-top:1px solid;padding:18px 0}strong{font-weight:400;font-size:clamp(22px,3vw,48px);letter-spacing:-.04em}button{font:inherit;background:transparent;border:1px solid;padding:10px 16px;cursor:pointer}button:hover{background:#172120;color:white}#info{color:#006f66}section{min-width:0}aside{margin:0 0 22px;font-size:13px;line-height:1.6;color:#525959}summary{cursor:pointer}#intro{position:absolute;top:4%;left:0;pointer-events:none}
+main{display:grid;grid-template-columns:18% 64% 18%;align-items:center;position:relative}h1{letter-spacing:-.055em;font-size:clamp(34px,4vw,76px);margin:0 0 4px}h2{font-size:23px;letter-spacing:-.035em;border-bottom:1px solid;padding-bottom:12px;margin:26px 0 20px}small,p{font-size:14px;line-height:1.45;color:#51585a}p{margin:5px 0}label{display:block;margin:21px 0;font-size:15px}output{color:#00786f;font-variant-numeric:tabular-nums}input{accent-color:#008476;margin:12px 0 0;width:100%;cursor:pointer}input[type=checkbox]{width:18px;height:18px;margin:0}canvas{width:100%;height:clamp(490px,74vh,900px);touch-action:pan-y pinch-zoom;cursor:grab;user-select:none}footer{border-top:1px solid;padding:18px 0}strong{font-weight:400;font-size:clamp(22px,3vw,48px);letter-spacing:-.04em}button{font:inherit;background:transparent;border:1px solid;padding:10px 16px;cursor:pointer}button:hover{background:#172120;color:white}#info{color:#006f66}section{min-width:0}aside{margin:0 0 22px;font-size:13px;line-height:1.6;color:#525959}summary{cursor:pointer}#intro{position:absolute;top:4%;left:0;pointer-events:none}
 @media(max-width:900px){main{grid-template-columns:1fr 1fr;gap:0 6%;align-items:start}#intro{position:static;grid-column:1/-1;padding-top:16px}canvas{grid-area:2/1/3/3;height:80vw;max-height:570px}header{font-size:15px}h2{font-size:19px;margin:10px 0}label,small,p{font-size:13px}label{margin:15px 0}button{font-size:14px;padding:8px}.row{flex-wrap:wrap;gap:4px}footer{flex-wrap:wrap}body{padding:0 4vw}}
 </style>
 <header><a href="/">Thiago Silvino</a><span>Tools / Starry Night</span></header>
@@ -11,16 +11,15 @@ main{display:grid;grid-template-columns:18% 64% 18%;align-items:center;position:
 <div id="intro"><h1>Starry Night</h1>Ball Arena · Denver, Colorado</div>
 <section><h2>01　Sky</h2><small>Statehood sky</small><p>August 1, 1876<br>11:59:59 PM · UTC−7</p>
 <label>Projection<p>Lambert equal-area</p></label>
-<label><span class="row">View rotation <output id="angle"></output></span><input id="spin" type="range" min="-180" max="180" value="0"></label>
 <label class="row">Sky grid<input type="checkbox" id="grid" checked></label>
 <label class="row">Context stars<input type="checkbox" id="context" checked></label></section>
-<canvas id="diagram" aria-label="Denver sky hemisphere and projected ceiling. Point at a star or orb to trace its match."></canvas>
+<canvas id="diagram" tabindex="0" aria-label="Denver sky hemisphere and projected ceiling. Drag horizontally or use arrow keys to rotate. Point at a star or orb to trace its match."></canvas>
 <section><h2>02　Ceiling</h2>
 <label><span class="row">Faintest star <output id="mag"></output></span><input type="range" id="limit" min="1" max="8.7" step=".1" value="8.7"></label>
 <label><span class="row">Min. spacing <output id="feet"></output></span><input type="range" id="space" min="0" max="10" step=".1" value="0"></label>
 <label><span class="row">Density <output id="pct"></output></span><input id="density" type="range" min="1" max="100" value="100"></label>
 <label class="row">Projection lines<input type="checkbox" id="lines" checked></label>
-<p id="info"></p><small>Hover or tap a point to trace its pair.</small></section></main>
+<small style="display:block;line-height:1.8"><b style="color:#ab5109">🪐 Saturn</b><br>✦ Named star　• Star</small><p id="info"></p><small>Drag sideways to rotate. Hover or tap a point to trace its pair.</small></section></main>
 <footer><strong id="count" aria-live="polite">Loading sky…</strong><button id="reset">Reset view</button></footer>
 <aside><details><summary>Study assumptions · Sky to Ceiling</summary>
 The original Rhino study pairs 1,512 stars and Saturn with a provisional ceiling trace. The sky time and orientation are fixed. Rotation moves the camera only. The dome radius is 198.2 ft and vertical separation is illustrative. Gold lines show correspondence. Dashed teal marks the far side of the dome. Magnitude filters dimmer objects, spacing keeps higher-ranked points first, and density retains a percentage of the remaining study points. Context stars are excluded from counts. Concept only.</details></aside>
@@ -32,7 +31,6 @@ function update(){
  $('mag').value=(+$('limit').value).toFixed(1)+' mag'
  $('feet').value=$('space').value+' ft'
  $('pct').value=$('density').value+'%'
- $('angle').value=$('spin').value+'°'
  const gap=+$('space').value
  points=[]
  for(const s of data.stars){
@@ -51,7 +49,7 @@ function draw(){
  canvas.width=w*d;canvas.height=h*d
  scale=Math.min(w/450,h/430)
  c.setTransform(scale*d,0,0,scale*d,w*d/2,h*d/2)
- const a=$('spin').value*Math.PI/180,C=Math.cos(a),S=Math.sin(a)
+ const a=rotation*Math.PI/180,C=Math.cos(a),S=Math.sin(a)
  const view=(x,y,z)=>[x*C-y*S,-(x*S+y*C)*.43-z*.903]
  const sky=(x,y)=>view(x,y,Math.sqrt(Math.max(0,R*R-x*x-y*y)))
  const plan=(x,y)=>view(x,y,-154)
@@ -93,6 +91,23 @@ function draw(){
  c.setLineDash([])
  if($('context').checked)data.context.forEach(p=>dot(sky(...p),.52,'#69737699'))
  hits=[]
+ function marker([x,y],name,color){
+  c.save();c.translate(x,y)
+  if(name==='Saturn'){
+   c.rotate(-.42);dot([0,0],5.3,'#faf9f5');dot([0,0],4.2,'#b6530b')
+   for(const [stroke,width] of [['#fffaf0',2.4],['#9f4608',1.15]]){
+    c.beginPath();c.ellipse(0,0,8,1.9,0,0,Math.PI*2);c.strokeStyle=stroke;c.lineWidth=width;c.stroke()
+   }
+  }else{
+   c.beginPath()
+   for(let i=0;i<8;i++){
+    let a=i*Math.PI/4,r=i%2?1.35:4.6
+    c.lineTo(r*Math.cos(a),r*Math.sin(a))
+   }
+   c.closePath();c.strokeStyle='#faf9f5';c.lineWidth=1.2;c.stroke();c.fillStyle=color;c.fill()
+  }
+  c.restore()
+ }
  const selected=points.find(s=>s[5]===focusName)||points[0]
  for(const s of points){
  let top=sky(s[0],s[1]),bottom=plan(s[2],s[3]),size=Math.max(.42,1.48-s[4]*.132)
@@ -108,8 +123,13 @@ function draw(){
  line([t,end],ink,.6)
  c.font='600 10px Arial';c.textAlign=side>0?'left':'right'
  c.strokeStyle='#faf9f5';c.lineWidth=3;c.strokeText(name,end[0],end[1]);c.fillStyle=ink;c.fillText(name,end[0],end[1])
- $('info').textContent=name+' · '+m.toFixed(2)+' mag'
+ $('info').textContent=name+(name==='Saturn'?' · Planet · ':' · Star · ')+m.toFixed(2)+' mag'
  }else $('info').textContent=''
+ for(const s of points.slice(0,7)){
+  if(s[5].startsWith('HIP-'))continue
+  marker(sky(s[0],s[1]),s[5],s===selected?gold:ink)
+  marker(plan(s[2],s[3]),s[5],s===selected?gold:teal)
+ }
 }
 function pick(e){
  const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/scale,y=(e.clientY-r.top-r.height/2)/scale
@@ -117,9 +137,36 @@ function pick(e){
  for(const [[u,v],s] of hits){let distance=Math.hypot(x-u,y-v);if(distance<best){best=distance;next=s[5]}}
  if(next&&next!==focusName){focusName=next;draw()}
 }
-canvas.onpointermove=canvas.onpointerdown=pick
+let rotation=0,drag=null
+canvas.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return
+ drag={id:e.pointerId,x:e.clientX,start:rotation,moved:false}
+ canvas.setPointerCapture(e.pointerId)
+ canvas.style.cursor='grabbing'
+}
+canvas.onpointermove=e=>{
+ if(!drag){if(e.pointerType!=='touch')pick(e);return}
+ if(e.pointerId!==drag.id)return
+ const dx=e.clientX-drag.x
+ if(!drag.moved&&Math.abs(dx)<4)return
+ drag.moved=true
+ rotation=(drag.start+dx*240/canvas.clientWidth)%360
+ draw()
+}
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ if(!drag.moved&&e.type==='pointerup')pick(e)
+ drag=null
+ canvas.style.cursor=''
+}
+canvas.onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+ e.preventDefault()
+ rotation=(rotation+(e.key==='ArrowLeft'?-5:5))%360
+ draw()
+}
 document.querySelectorAll('input').forEach(i=>i.oninput=update)
-$('reset').onclick=()=>{document.querySelectorAll('input').forEach(i=>{i.value=i.defaultValue;i.checked=i.defaultChecked});focusName='Saturn';update()}
+$('reset').onclick=()=>{document.querySelectorAll('input').forEach(i=>{i.value=i.defaultValue;i.checked=i.defaultChecked});rotation=0;focusName='Saturn';update()}
 window.onresize=draw
 fetch('/starry-study.json').then(r=>r.json()).then(d=>{data=d;update()}).catch(()=>{$('count').textContent='Sky unavailable · reload to retry'})
 </script></html>
