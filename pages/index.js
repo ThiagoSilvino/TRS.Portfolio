@@ -1,7 +1,8 @@
 // pages/index.js
 export default function HomePage() {
   return (
-    <main className="portfolio-home">
+    <>
+    <main className="portfolio-home" inert="" aria-hidden="true">
       {/* Hero Section */}
       <section className="px-4 py-16 md:py-20">
         <div className="mx-auto max-w-screen-xl">
@@ -70,5 +71,10 @@ export default function HomePage() {
         </div>
       </section>
     </main>
+    <div className="construction-film" role="dialog" aria-modal="true" aria-labelledby="welcome">
+      <h1 id="welcome">Welcome,<br />ThiagoSilvino.com<br />is under construction</h1>
+      <a href="/toolindex">Tools Index</a>
+    </div>
+    </>
   );
 }

@@ -56,3 +56,41 @@ body { margin: 0; font-family: Arial, sans-serif; }
 @media (min-width: 1000px) {
   .portfolio-home .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* Temporary entry screen, scoped to the portfolio landing page. */
+.portfolio-home[inert] {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.construction-film {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3vw, 22px);
+  color: white;
+  background: radial-gradient(ellipse at center, rgba(37,42,48,.79), rgba(23,27,33,.52) 62%, rgba(55,60,66,.42));
+  -webkit-backdrop-filter: blur(15px) saturate(.65);
+  backdrop-filter: blur(15px) saturate(.65);
+  text-shadow: 0 0 20px #ffffff38;
+}
+.construction-film h1 {
+  font: 500 clamp(16px, 4.9vw, 24px)/1.28 system-ui, sans-serif;
+  text-align: right;
+  white-space: nowrap;
+  border-right: 1px solid #ffffff59;
+  padding-right: clamp(12px, 3vw, 23px);
+  margin: 0;
+}
+.construction-film a {
+  font: 400 14px/44px system-ui, sans-serif;
+  color: inherit;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #ffffff80;
+}
+.construction-film a:is(:hover,:focus-visible) { text-decoration-color: white; }
