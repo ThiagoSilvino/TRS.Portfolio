@@ -5,6 +5,13 @@
 *{box-sizing:border-box}body{margin:0 auto;padding:0 3vw;background:#faf9f5;color:#181c20;font:16px Arial,sans-serif;max-width:1800px}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:19px 0;border-bottom:1px solid;font-size:19px}a{color:inherit;text-decoration:none}
 main{display:grid;grid-template-columns:18% 64% 18%;align-items:center;position:relative}h1{letter-spacing:-.055em;font-size:clamp(34px,4vw,76px);margin:0 0 4px}h2{font-size:23px;letter-spacing:-.035em;border-bottom:1px solid;padding-bottom:12px;margin:26px 0 20px}small,p{font-size:14px;line-height:1.45;color:#51585a}p{margin:5px 0}label{display:block;margin:21px 0;font-size:15px}output{color:#00786f;font-variant-numeric:tabular-nums}input{accent-color:#008476;margin:12px 0 0;width:100%;cursor:pointer}input[type=checkbox]{width:18px;height:18px;margin:0}canvas{width:100%;height:clamp(490px,74vh,900px);touch-action:pan-y pinch-zoom;cursor:grab;user-select:none}footer{border-top:1px solid;padding:18px 0}strong{font-weight:400;font-size:clamp(22px,3vw,48px);letter-spacing:-.04em}button{font:inherit;background:transparent;border:1px solid;padding:10px 16px;cursor:pointer}button:hover{background:#172120;color:white}#info{color:#006f66}section{min-width:0}aside{margin:0 0 22px;font-size:13px;line-height:1.6;color:#525959}summary{cursor:pointer}#intro{position:absolute;top:4%;left:0;pointer-events:none}
 @media(max-width:900px){main{grid-template-columns:1fr 1fr;gap:0 6%;align-items:start}#intro{position:static;grid-column:1/-1;padding-top:16px}canvas{grid-area:2/1/3/3;height:80vw;max-height:570px}header{font-size:15px}h2{font-size:19px;margin:10px 0}label,small,p{font-size:13px}label{margin:15px 0}button{font-size:14px;padding:8px}.row{flex-wrap:wrap;gap:4px}footer{flex-wrap:wrap}body{padding:0 4vw}}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes reveal{from{opacity:0}to{opacity:1}}
+ section,#intro{animation:reveal 1.15s ease-out .35s backwards}
+ section:last-child{animation-delay:.55s}
+ canvas{animation:reveal .65s ease-out}
+ section:focus-within{animation:none}
+}
 </style>
 <header><a href="/">Thiago Silvino</a><span>Tools / Starry Night</span></header>
 <main>
@@ -47,10 +54,11 @@ function draw(){
  if(!data)return
  const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio,2)
  canvas.width=w*d;canvas.height=h*d
- scale=Math.min(w/450,h/430)
+ scale=Math.min(w/450,h/430)*(1-.23*flight)
+ const pitch=Math.asin(.43)+flight*.28,sy=Math.sin(pitch),cz=Math.cos(pitch)
  c.setTransform(scale*d,0,0,scale*d,w*d/2,h*d/2)
  const a=rotation*Math.PI/180,C=Math.cos(a),S=Math.sin(a)
- const view=(x,y,z)=>[x*C-y*S,-(x*S+y*C)*.43-z*.903]
+ const view=(x,y,z)=>[x*C-y*S,-(x*S+y*C)*sy-z*cz]
  const sky=(x,y)=>view(x,y,Math.sqrt(Math.max(0,R*R-x*x-y*y)))
  const plan=(x,y)=>view(x,y,-154)
  function line(path,color,width=.45){
@@ -71,7 +79,7 @@ function draw(){
   for(let j=0;j<n;j++){
    const X=x+(u-x)*j/n,Y=y+(v-y)*j/n
    const q=(X*X+Y*Y)/(R*R),k=Math.sqrt(2-q),z=R*(1-q)
-   const front=.43*z>=.903*k*(X*S+Y*C)
+   const front=sy*z>=cz*k*(X*S+Y*C)
    patch.push({point:view(X*k,Y*k,z),front})
   }
  }
@@ -137,9 +145,28 @@ function pick(e){
  for(const [[u,v],s] of hits){let distance=Math.hypot(x-u,y-v);if(distance<best){best=distance;next=s[5]}}
  if(next&&next!==focusName){focusName=next;draw()}
 }
-let rotation=0,drag=null
+const landing=130
+let rotation=landing,drag=null,flight=0,frame=0
+function stopFlight(){
+ cancelAnimationFrame(frame)
+ flight=0
+ draw()
+}
+function arrive(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const start=performance.now()
+ function step(now){
+  const t=Math.min(1,Math.max(0,(now-start)/2600))
+  flight=1-t*t*(3-2*t)
+  rotation=landing-38*flight
+  draw()
+  if(t<1)frame=requestAnimationFrame(step)
+ }
+ step(start)
+}
 canvas.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0)return
+ if(flight)stopFlight()
  drag={id:e.pointerId,x:e.clientX,start:rotation,moved:false}
  canvas.setPointerCapture(e.pointerId)
  canvas.style.cursor='grabbing'
@@ -162,11 +189,12 @@ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
 canvas.onkeydown=e=>{
  if(!['ArrowLeft','ArrowRight'].includes(e.key))return
  e.preventDefault()
+ if(flight)stopFlight()
  rotation=(rotation+(e.key==='ArrowLeft'?-5:5))%360
  draw()
 }
 document.querySelectorAll('input').forEach(i=>i.oninput=update)
-$('reset').onclick=()=>{document.querySelectorAll('input').forEach(i=>{i.value=i.defaultValue;i.checked=i.defaultChecked});rotation=0;focusName='Saturn';update()}
+$('reset').onclick=()=>{document.querySelectorAll('input').forEach(i=>{i.value=i.defaultValue;i.checked=i.defaultChecked});stopFlight();rotation=landing;focusName='Saturn';update()}
 window.onresize=draw
-fetch('/starry-study.json').then(r=>r.json()).then(d=>{data=d;update()}).catch(()=>{$('count').textContent='Sky unavailable · reload to retry'})
+fetch('/starry-study.json').then(r=>r.json()).then(d=>{data=d;update();arrive()}).catch(()=>{$('count').textContent='Sky unavailable · reload to retry'})
 </script></html>
