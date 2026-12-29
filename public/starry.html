@@ -146,7 +146,9 @@ function draw(){
   marker(sky(s[0],s[1]),s[5],s===selected?gold:ink)
   marker(plan(s[2],s[3]),s[5],s===selected?gold:teal)
  }
+ window.placePins?.()
 }
+
 function pick(e){
  const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/scale,y=(e.clientY-r.top-r.height/2)/scale+offset
  let best=12/scale,next
@@ -208,8 +210,8 @@ canvas.onkeydown=e=>{
  else rotation=(rotation+(e.key==='ArrowLeft'?-5:5))%360
  draw()
 }
-document.querySelectorAll('input').forEach(i=>i.oninput=update)
-$('reset').onclick=()=>{document.querySelectorAll('input').forEach(i=>{i.value=i.defaultValue;i.checked=i.defaultChecked});stopFlight();elevation=basePitch;rotation=landing;focusName='Saturn';update()}
+document.querySelectorAll('main input').forEach(i=>i.oninput=update)
+$('reset').onclick=()=>{document.querySelectorAll('main input').forEach(i=>{i.value=i.defaultValue;i.checked=i.defaultChecked});stopFlight();elevation=basePitch;rotation=landing;focusName='Saturn';update()}
 window.onresize=draw
 fetch('/starry-study.json').then(r=>r.json()).then(d=>{data=d;update();arrive()}).catch(()=>{$('count').textContent='Sky unavailable · reload to retry'})
-</script></html>
+</script><script src="/starry-review.js"></script></html>
