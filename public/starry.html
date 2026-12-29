@@ -20,13 +20,13 @@ main{display:grid;grid-template-columns:18% 64% 18%;align-items:center;position:
 <label>Projection<p>Lambert equal-area</p></label>
 <label class="row">Sky grid<input type="checkbox" id="grid" checked></label>
 <label class="row">Context stars<input type="checkbox" id="context" checked></label></section>
-<canvas id="diagram" tabindex="0" aria-label="Denver sky hemisphere and projected ceiling. Drag horizontally or use arrow keys to rotate. Point at a star or orb to trace its match."></canvas>
+<canvas id="diagram" tabindex="0" aria-label="Denver sky hemisphere and projected ceiling. Drag or use arrow keys to rotate and tilt. Point at a star or orb to trace its match."></canvas>
 <section><h2>02　Ceiling</h2>
 <label><span class="row">Faintest star <output id="mag"></output></span><input type="range" id="limit" min="1" max="8.7" step=".1" value="8.7"></label>
 <label><span class="row">Min. spacing <output id="feet"></output></span><input type="range" id="space" min="0" max="10" step=".1" value="0"></label>
 <label><span class="row">Density <output id="pct"></output></span><input id="density" type="range" min="1" max="100" value="100"></label>
 <label class="row">Projection lines<input type="checkbox" id="lines" checked></label>
-<small style="display:block;line-height:1.8"><b style="color:#ab5109">🪐 Saturn</b><br>✦ Named star　• Star</small><p id="info"></p><small>Drag sideways to rotate. Hover or tap a point to trace its pair.</small></section></main>
+<small style="display:block;line-height:1.8"><b style="color:#ab5109">🪐 Saturn</b><br>✦ Named star　• Star</small><p id="info"></p><small>Drag sideways to rotate or up and down to tilt. Hover or tap a point to trace its pair.</small></section></main>
 <footer><strong id="count" aria-live="polite">Loading sky…</strong><button id="reset">Reset view</button></footer>
 <aside><details><summary>Study assumptions · Sky to Ceiling</summary>
 The original Rhino study pairs 1,512 stars and Saturn with a provisional ceiling trace. The sky time and orientation are fixed. Rotation moves the camera only. The dome radius is 198.2 ft and vertical separation is illustrative. Gold lines show correspondence. Dashed teal marks the far side of the dome. Magnitude filters dimmer objects, spacing keeps higher-ranked points first, and density retains a percentage of the remaining study points. Context stars are excluded from counts. Concept only.</details></aside>
@@ -54,13 +54,20 @@ function draw(){
  if(!data)return
  const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(devicePixelRatio,2)
  canvas.width=w*d;canvas.height=h*d
- scale=Math.min(w/450,h/430)*(1-.23*flight)
- const pitch=Math.asin(.43)+flight*.28,sy=Math.sin(pitch),cz=Math.cos(pitch)
- c.setTransform(scale*d,0,0,scale*d,w*d/2,h*d/2)
+
+ const pitch=elevation+flight*.28,sy=Math.sin(pitch),cz=Math.cos(pitch)
+
  const a=rotation*Math.PI/180,C=Math.cos(a),S=Math.sin(a)
  const view=(x,y,z)=>[x*C-y*S,-(x*S+y*C)*sy-z*cz]
  const sky=(x,y)=>view(x,y,Math.sqrt(Math.max(0,R*R-x*x-y*y)))
- const plan=(x,y)=>view(x,y,-154)
+ // Keep the exploded plan below the visible horizon at high elevations.
+ const ys=data.edge.map(([x,y])=>view(x,y,-154)[1])
+ const gap=Math.max(0,R*sy+10-Math.min(...ys))
+ const extra=Math.max(0,Math.max(...ys)+gap+10-215)
+ offset=extra/2
+ scale=Math.min(w/450,h/(430+extra))*(1-.23*flight)
+ c.setTransform(scale*d,0,0,scale*d,w*d/2,(h/2-offset*scale)*d)
+ const plan=(x,y)=>{const [u,v]=view(x,y,-154);return [u,v+gap]}
  function line(path,color,width=.45){
  c.beginPath();path.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.strokeStyle=color;c.lineWidth=width;c.stroke()}
  function dot([x,y],r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
@@ -140,12 +147,14 @@ function draw(){
  }
 }
 function pick(e){
- const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/scale,y=(e.clientY-r.top-r.height/2)/scale
+ const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/scale,y=(e.clientY-r.top-r.height/2)/scale+offset
  let best=12/scale,next
  for(const [[u,v],s] of hits){let distance=Math.hypot(x-u,y-v);if(distance<best){best=distance;next=s[5]}}
  if(next&&next!==focusName){focusName=next;draw()}
 }
-const landing=130
+const landing=130,basePitch=Math.asin(.43),maxPitch=72*Math.PI/180
+const clampPitch=value=>Math.max(basePitch,Math.min(maxPitch,value))
+let elevation=basePitch,offset=0
 let rotation=landing,drag=null,flight=0,frame=0
 function stopFlight(){
  cancelAnimationFrame(frame)
@@ -167,7 +176,7 @@ function arrive(){
 canvas.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0)return
  if(flight)stopFlight()
- drag={id:e.pointerId,x:e.clientX,start:rotation,moved:false}
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:rotation,moved:false}
  canvas.setPointerCapture(e.pointerId)
  canvas.style.cursor='grabbing'
 }
@@ -175,8 +184,12 @@ canvas.onpointermove=e=>{
  if(!drag){if(e.pointerType!=='touch')pick(e);return}
  if(e.pointerId!==drag.id)return
  const dx=e.clientX-drag.x
- if(!drag.moved&&Math.abs(dx)<4)return
+ if(!drag.moved&&Math.hypot(dx,e.clientY-drag.y)<4)return
  drag.moved=true
+ if(e.pointerType!=='touch'){
+  elevation=clampPitch(elevation+(drag.y-e.clientY)*2/canvas.clientHeight)
+  drag.y=e.clientY
+ }
  rotation=(drag.start+dx*240/canvas.clientWidth)%360
  draw()
 }
@@ -187,14 +200,15 @@ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
  canvas.style.cursor=''
 }
 canvas.onkeydown=e=>{
- if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return
  e.preventDefault()
  if(flight)stopFlight()
- rotation=(rotation+(e.key==='ArrowLeft'?-5:5))%360
+ if(e.key==='ArrowUp'||e.key==='ArrowDown')elevation=clampPitch(elevation+(e.key==='ArrowUp'?1:-1)*Math.PI/36)
+ else rotation=(rotation+(e.key==='ArrowLeft'?-5:5))%360
  draw()
 }
 document.querySelectorAll('input').forEach(i=>i.oninput=update)
-$('reset').onclick=()=>{document.querySelectorAll('input').forEach(i=>{i.value=i.defaultValue;i.checked=i.defaultChecked});stopFlight();rotation=landing;focusName='Saturn';update()}
+$('reset').onclick=()=>{document.querySelectorAll('input').forEach(i=>{i.value=i.defaultValue;i.checked=i.defaultChecked});stopFlight();elevation=basePitch;rotation=landing;focusName='Saturn';update()}
 window.onresize=draw
 fetch('/starry-study.json').then(r=>r.json()).then(d=>{data=d;update();arrive()}).catch(()=>{$('count').textContent='Sky unavailable · reload to retry'})
 </script></html>
