@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reading Room | Thiago Rocha Silvino</title>
+<link rel="stylesheet" href="/tasteindex/style.css">
+<style>
+.collection-line{border-top:1px solid #c7c9bf;padding-top:18px}
+#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:36px;padding-bottom:50px}
+#shelf button{background:none;border:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.jacket{display:grid;place-items:center;background:#eae8df;height:340px;margin-bottom:16px}
+.jacket img{max-height:90%;max-width:90%;box-shadow:0 9px 17px #33261426,1px 2px 3px #35261133;transition:transform .3s}
+button:hover .jacket img{transform:translateY(-5px)}
+#reader{position:fixed;inset:0;background:#e8e6dc;z-index:10;display:grid;grid-template-rows:64px 1fr 72px}
+#reader[hidden]{display:none}
+#stage{display:grid;place-items:center;min-height:0}
+#reader nav{display:flex;align-items:center;justify-content:center;gap:16px}
+#reader button{cursor:pointer;color:inherit;background:transparent;border:1px solid #abaea0;padding:10px}
+#reader button:disabled{opacity:.35}
+.sheet{background:white}.sheet img{width:100%;height:100%;object-fit:contain}
+</style>
+<header><a class="portfolio-link" href="/">← Thiago Rocha Silvino / Portfolio</a>
+<div class="eyebrow">PUBLICATIONS</div><h1>Reading Room</h1>
+<p>Architecture and visualization publications.</p></header>
+<main><div class="collection-line"><span id="status" role="status">01 PUBLICATION</span></div>
+<section id="shelf"><button id="selected"><span class="jacket"><img src="/readingroom/selected/1.webp" alt=""></span>Selected Works — Visualizations<br><small>30 pages</small></button></section></main>
+<div id="reader" hidden role="dialog" aria-modal="true" aria-label="Publication viewer">
+<nav><button id="close">← Reading Room</button></nav><div id="stage"></div>
+<nav><button id="prev">← Previous</button><span id="num"></span><button id="next">Next →</button></nav></div>
+<script src="/readingroom/page-flip.browser.js"></script>
+<script type="module">
+const $=id=>document.getElementById(id)
+let flip,active,timer
+const origin=$('selected')
+origin.onclick=()=>{active={numPages:30};$('reader').hidden=false;$('close').focus();show(0)}
+function show(index){
+ flip?.destroy();const stage=$('stage'),book=document.createElement('div'),doc=active
+ stage.replaceChildren(book)
+ const ratio=1.6
+ const h=Math.floor(Math.min(stage.clientHeight*.95,innerWidth*.94/ratio/(innerWidth<700?1:2)))
+  book.style.width=Math.round(h*ratio)*(innerWidth<700?1:2)+"px";book.style.height=h+"px";const sheets=Array.from({length:doc.numPages},()=>{const el=document.createElement('div');el.className='sheet';book.append(el);return el})
+ const instance=flip=new St.PageFlip(book,{width:Math.round(h*ratio),height:h,showCover:true,usePortrait:innerWidth<700,autoSize:true,flippingTime:750,startPage:index})
+ function refresh(i){
+  $('num').textContent=(i+1)+' / '+doc.numPages
+  $('prev').disabled=i===0;$('next').disabled=i+1>=doc.numPages||(!instance.getOrientation().includes('portrait')&&i>0&&i+2>=doc.numPages)
+  sheets.forEach((el,j)=>{
+   if(Math.abs(i-j)>4){el.replaceChildren();return}
+   if(!el.firstChild){const image=new Image();image.alt='Selected Works, page '+(j+1);image.src='/readingroom/selected/'+(j+1)+'.webp';el.append(image)}
+
+  })
+ }
+ instance.on('flip',e=>refresh(e.data));instance.loadFromHTML(sheets);refresh(index)
+}
+$('next').onclick=()=>flip.flipNext()
+$('prev').onclick=()=>flip.flipPrev()
+$('close').onclick=()=>{active=null;flip.destroy();flip=null;$('reader').hidden=true;origin.focus()}
+window.onkeydown=e=>{if(active&&['Escape','ArrowLeft','ArrowRight'].includes(e.key))({Escape:$('close'),ArrowLeft:$('prev'),ArrowRight:$('next')})[e.key]?.click()}
+window.onresize=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(active)show(flip.getCurrentPageIndex())},200)}
+</script></html>
