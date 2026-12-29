@@ -5,6 +5,7 @@ const nextConfig = {
     return [
       { source: '/tasteindex', destination: '/tasteindex/index.html' },
       { source: '/tools/fritexplorer', destination: '/fritexplorer.html' },
+      { source: '/tools/StarryNight', destination: '/starry.html' },
     ];
   },
 };
