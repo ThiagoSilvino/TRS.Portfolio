@@ -49,7 +49,7 @@ export function Frame({title,children}){
       <div>2027@thiagosilvino</div>
       <div>
         <a href="mailto:tsilvino@ufl.edu">Email</a>
-        <span title="Social profile pending confirmation">Social</span>
+        <a href="https://www.instagram.com/theo_sil">Social</a>
       </div>
     </footer>
   </div>

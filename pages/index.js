@@ -21,7 +21,7 @@ export default function Home(){
   }
   return <Frame title="Selected work">
     <div className={[s.intro,s.lead].join(" ")}>
-      <h1 aria-live="polite" aria-atomic="true">{description || <>Thiago is an architectural designer <em>pairing creative intuition</em> with technical rigor.</>}</h1>
+      <h1 aria-live="polite" aria-atomic="true">{description || <>Thiago is an architectural designer pairing <em>creative intuition</em> with technical rigor.</>}</h1>
       <img src="/editorial-study.png" width="1692" height="2018" tabIndex={0} alt="Warm-toned architectural sketch collage"/>
     </div>
     <section id="work" aria-labelledby="selection">
