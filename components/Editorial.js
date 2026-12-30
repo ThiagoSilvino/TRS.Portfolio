@@ -16,7 +16,7 @@ function Wordmark(){
     return ()=>clearTimeout(timer)
   }, [])
   return <a className={s.wordmark} data-compact={compact} href="/" aria-label="Thiago Rocha Silvino">
-    Thiago<div className={s.middle}><b>Rocha</b></div>Silvino
+    Thiago{" "}<div className={s.middle}><b>Rocha{" "}</b></div>Silvino
   </a>
 }
 
@@ -28,8 +28,8 @@ export function Frame({title,children}){
     return ()=> prior === null ? root.removeAttribute('lang') : root.setAttribute('lang', prior)
   }, [])
   return <div className={s.paper} lang="en">
-    <Head><title>{title} — Thiago Silvino</title><meta name="robots" content="noindex"/></Head>
-    <header><Wordmark/><nav><a href="/#work">Work</a><a href="/readingroom">Reading Room</a><a href="/toolindex">Tools</a></nav></header>
+    <Head><title>{title} — Thiago Silvino</title></Head>
+    <header><Wordmark/><nav><a href="/#work">Work</a><a href="/about">About</a><a href="/readingroom">Reading Room</a><a href="/toolindex">Tools</a></nav></header>
     <main>{children}</main>
   </div>
 }

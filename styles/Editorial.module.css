@@ -22,8 +22,7 @@
 .grid a:nth-child(2) img{object-position:62% center}
 .grid a:nth-child(3) img{object-position:57% center}
 @media (hover:hover) and (pointer:fine){
-  .paper img{filter:grayscale(28%)}
-  .paper .intro img{filter:grayscale(20%)}
+  .paper img{filter:grayscale(100%)}
   .paper a:is(:hover,:focus) img,.paper img:is(:hover,:focus){filter:none}
   @media (prefers-reduced-motion:no-preference){
     .paper img{transition:filter 280ms ease}
@@ -61,12 +60,35 @@
 .paper .wordmark{display:inline-flex;align-items:center;white-space:nowrap;justify-self:start}
 .wordmark .middle{display:grid;grid-template-columns:1fr;margin-left:.26em}
 .middle b{overflow:hidden;font-weight:inherit;white-space:pre}
-.middle b::after{content:" "}
 @media (prefers-reduced-motion:no-preference){
   .middle{transition:grid-template-columns 520ms cubic-bezier(.4,0,.2,1),opacity 460ms ease}
   .wordmark[data-compact=true]:not(:focus):not(:hover) .middle{grid-template-columns:0fr;opacity:0}
 }
-@media(max-width:480px){
+@media(max-width:560px){
   .paper header{grid-template-columns:1fr;gap:0;padding:10px 0}
   .paper header nav{justify-content:flex-start;gap:20px}
+}
+
+.paper .wordmark:hover{text-decoration:none;color:inherit}
+@media (hover:hover) and (pointer:fine){
+  .paper .wordmark:hover:not(:focus-visible){opacity:.3}
+}
+@media (prefers-reduced-motion:no-preference){
+  .wordmark{transition:opacity 240ms ease}
+}
+
+.about>div,.about section{display:grid;grid-template-columns:32% 1fr;gap:3vw}
+.about>div{padding:clamp(40px,6vw,96px) 0}
+.about img{display:block;object-fit:cover;width:min(240px,62vw);height:auto;aspect-ratio:4/5;margin-bottom:40px}
+.about p{max-width:48ch;margin:1em 0 0;font:clamp(19px,1.65vw,26px)/1.4 Georgia,serif;letter-spacing:-.02em}
+.about section,.about footer{border-top:var(--line);padding:24px 0}
+.about h2{color:var(--green)}
+.about dl,.about dd{margin:0}
+.about dl div{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.about dl div+div{margin-top:20px}
+.about dd{color:#52594d}
+@media(max-width:700px){
+  .about>div,.about section{grid-template-columns:1fr;gap:24px}
+  .about dl div{grid-template-columns:1fr;gap:2px}
+  .paper header nav{gap:clamp(10px,3.5vw,16px)}
 }
