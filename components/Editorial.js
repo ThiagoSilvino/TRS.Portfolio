@@ -45,5 +45,12 @@ export function Frame({title,children}){
       </nav>
     </header>
     <main>{children}</main>
+    <footer className={s.contact}>
+      <div>2027@thiagosilvino</div>
+      <div>
+        <a href="mailto:tsilvino@ufl.edu">Email</a>
+        <span title="Social profile pending confirmation">Social</span>
+      </div>
+    </footer>
   </div>
 }
