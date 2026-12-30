@@ -1,4 +1,5 @@
 import {useEffect, useState} from 'react'
+import {useRouter} from 'next/router'
 import Head from 'next/head'
 import s from '../styles/Editorial.module.css'
 
@@ -20,7 +21,11 @@ function Wordmark(){
   </a>
 }
 
+const navigation = [['Work','/#work'],['About','/about'],['Reading Room','/readingroom'],['Tools','/toolindex']]
+
 export function Frame({title,children}){
+  const {pathname} = useRouter()
+  const active = pathname === '/about' ? '/about' : '/#work'
   useEffect(()=>{
     const root = document.documentElement
     const prior = root.getAttribute('lang')
@@ -29,7 +34,16 @@ export function Frame({title,children}){
   }, [])
   return <div className={s.paper} lang="en">
     <Head><title>{title} — Thiago Silvino</title></Head>
-    <header><Wordmark/><nav><a href="/#work">Work</a><a href="/about">About</a><a href="/readingroom">Reading Room</a><a href="/toolindex">Tools</a></nav></header>
+    <header>
+      <Wordmark/>
+      <nav aria-label="Main">
+        {navigation.map(([label,href])=>
+          <a key={href} href={href} data-label={label}
+            aria-current={active === href ? (href === '/about' ? 'page' : 'location') : undefined}>
+            {label}
+          </a>)}
+      </nav>
+    </header>
     <main>{children}</main>
   </div>
 }
