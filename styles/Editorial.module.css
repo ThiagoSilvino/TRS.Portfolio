@@ -55,3 +55,18 @@
 .list small{grid-column:3}
 .list img{width:50px;grid-row:span 2}
 }
+
+.paper header{display:grid;grid-template-columns:max-content auto;justify-content:space-between}
+.paper header nav{gap:clamp(12px,2vw,36px)}
+.paper .wordmark{display:inline-flex;align-items:center;white-space:nowrap;justify-self:start}
+.wordmark .middle{display:grid;grid-template-columns:1fr;margin-left:.26em}
+.middle b{overflow:hidden;font-weight:inherit;white-space:pre}
+.middle b::after{content:" "}
+@media (prefers-reduced-motion:no-preference){
+  .middle{transition:grid-template-columns 520ms cubic-bezier(.4,0,.2,1),opacity 460ms ease}
+  .wordmark[data-compact=true]:not(:focus):not(:hover) .middle{grid-template-columns:0fr;opacity:0}
+}
+@media(max-width:480px){
+  .paper header{grid-template-columns:1fr;gap:0;padding:10px 0}
+  .paper header nav{justify-content:flex-start;gap:20px}
+}
