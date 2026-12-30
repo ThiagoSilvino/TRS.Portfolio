@@ -6,8 +6,8 @@ export default function Home(){
   const [grid,setGrid]=useState(true)
   return <Frame title="Selected work">
     <div className={s.intro}>
-      <h1>Architecture &amp; <em>visualization</em><br/>by Thiago Rocha Silvino.</h1>
-      <img src="/Thiago_Silvino_SML_ABOUT.JPG" alt="Thiago Rocha Silvino"/>
+      <h1>Thiago is an architectural designer who pairs <em>creative intuition</em> with technical rigor.</h1>
+      <img src="/editorial-study.png" width="1692" height="2018" tabIndex={0} alt="Warm-toned architectural sketch collage"/>
     </div>
     <section id="work" aria-labelledby="selection">
       <div className={s.bar}>

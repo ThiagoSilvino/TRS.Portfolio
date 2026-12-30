@@ -7,7 +7,7 @@
 .paper a:hover,.bar button[aria-pressed=true]{text-decoration:underline;text-underline-offset:5px}
 .paper :focus-visible{outline:2px solid var(--green);outline-offset:4px}
 .intro{padding:clamp(56px,7vw,118px) 0}
-.intro img{width:clamp(60px,7vw,106px);aspect-ratio:4/5;object-fit:cover;filter:grayscale(1)}
+.intro img{width:min(31vw,clamp(120px,14vw,212px));height:auto;flex:none}
 .paper h1{font:400 clamp(24px,3vw,46px)/1.12 Georgia,serif;letter-spacing:-.035em;margin:0}
 .paper h2{font:inherit;margin:0}
 .paper sup{margin-left:4px}
@@ -15,8 +15,20 @@
 .bar button{font:inherit;background:none;border:none;cursor:pointer;margin-left:20px;min-height:44px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5vw;padding-top:12px}
 .grid a,.list a{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;align-items:baseline;align-content:start}
-.grid img{display:block;grid-column:1/-1;width:100%;aspect-ratio:5/4;object-fit:cover;margin-bottom:10px}
-.grid a:nth-child(even) img{aspect-ratio:4/5}
+.grid img{display:block;grid-column:1/-1;width:100%;aspect-ratio:4/5;object-fit:cover;margin-bottom:10px}
+.intro h1{max-width:29ch;text-wrap:balance}
+.grid a{min-width:0;grid-row:span 3;grid-template-rows:subgrid;align-items:start}
+.grid img{align-self:start}
+.grid a:nth-child(2) img{object-position:62% center}
+.grid a:nth-child(3) img{object-position:57% center}
+@media (hover:hover) and (pointer:fine){
+  .paper img{filter:grayscale(28%)}
+  .paper .intro img{filter:grayscale(20%)}
+  .paper a:is(:hover,:focus) img,.paper img:is(:hover,:focus){filter:none}
+  @media (prefers-reduced-motion:no-preference){
+    .paper img{transition:filter 280ms ease}
+  }
+}
 .paper strong{font-weight:500}
 .paper small,.paper span,.study figcaption{color:#52594d;font-size:13px}
 .grid small{grid-column:2}

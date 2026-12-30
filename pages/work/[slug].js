@@ -14,7 +14,7 @@ export default function Study({index}){
         <p>{text}</p>
       </div>
       {[[n,'Exterior perspective'],[m,caption]].map(([page,label])=>
-        <figure key={page}><img src={plate(page)} alt={name+' — '+label}/>
+        <figure key={page}><img tabIndex={0} src={plate(page)} alt={name+' — '+label}/>
           <figcaption>Selected Works · Plate {page} &nbsp; / &nbsp; {label}</figcaption>
         </figure>)}
       <footer><a href="/#work">All work</a><a href={'/work/'+slug}>Next · {next} →</a></footer>
