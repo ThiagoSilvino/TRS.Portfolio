@@ -81,7 +81,7 @@ dialog button{border-radius:25px;background:#183a31;color:white;padding:11px 20p
 <main><article><div class=panel><h1 id=turn aria-live=polite></h1><footer><div id=seats><button id=w title="Reset" aria-label="Reset"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7 M4 4v6h6"/></svg></button> <button id=b disabled title="Undo" aria-label="Undo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M9 5l-6 6 6 6 M3 11h11a6 6 0 0 1 6 6v2"/></svg></button></div><a hidden id=resume href="/experiments/ct-chess">My board →</a><div><button id=copy title="Copy move and link" aria-label="Copy move and link"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4a2 2 0 0 1-2-2V5a3 3 0 0 1 3-3h9a2 2 0 0 1 2 2v1"/></svg></button> <button id=share hidden>Share</button></div></footer></div><div class=playfield><div class=tray id=topTray></div><div id=board></div><div class=tray id=bottomTray></div></div><div id=rail><div id=ticks aria-hidden=true></div><input id=seek type=range min=0 max=1 step=any value=1 aria-label="Replay moves"></div>
 <div id=meta><span id=progress></span><button id=latest>Latest →</button></div>
 
-<p role=status id=hint></p><p style="margin-top:5px;font-size:12px">Saved in this browser only. Anyone with the link can see both names and replay the shared moves. No live sync.</p></article><table><caption>Move history</caption><thead><tr><th>#</th><th id=wh></th><th id=bh></th></tr></thead><tbody id=rows></tbody></table></main>
+<div id=conflict hidden><p id=reason></p><button id=keep>Keep my game</button><button id=replace>Replace with linked game…</button></div><p role=status id=hint></p><p style="margin-top:5px;font-size:12px">Share after each move. Opening a newer matching link updates this browser. Anyone with the link can see both names and play a copy. No live sync.</p></article><table><caption>Move history</caption><thead><tr><th>#</th><th id=wh></th><th id=bh></th></tr></thead><tbody id=rows></tbody></table></main>
 <script type="module">
 /*
 Copyright (c) 2025, Jeff Hlywa (jhlywa@gmail.com)
@@ -3479,7 +3479,7 @@ export { BISHOP, BLACK, Chess, DEFAULT_POSITION, KING, KNIGHT, Move, PAWN, QUEEN
 //# sourceMappingURL=chess.js.map
 
 
-const game=new Chess(),snap=location.hash.startsWith('#v1='),$=id=>document.getElementById(id)
+const game=new Chess(),incoming=location.hash.startsWith('#v1='),$=id=>document.getElementById(id)
 let s,selection='',message='',cursor=0,times=[Date.now()],positions=[],saved=true
 const frames=[],moves=[],key='ct-chess-game-1'
 function frame(){
@@ -3487,7 +3487,7 @@ function frame(){
  frames.push({turn:game.turn(),role:game.turn(),over:game.isGameOver(),status:game.isCheckmate()?'Checkmate':game.isDraw()?'Draw':(game.turn()==='w'?'White':'Black')+' to move'+(game.inCheck()?' · Check':''),board:game.board().flat(),taken:moves.filter(m=>m.captured).map(m=>[m.color,m.captured]),last:m?[m.from,m.to]:[],caption:m?(m.color==='w'?'White':'Black')+' · '+m.from+' → '+m.to+' ('+m.san+')':'Starting position'})
 }
 function record(move){moves.push(game.move(move));frame()}
-let names=snap?['White','Black']:['',''],intro=false,timer
+let snap=false,names=['',''],intro=false,timer
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 setTimeout(()=>document.querySelector('.brand').classList.add('compact'),1200)
 function title(){
@@ -3510,38 +3510,94 @@ function encode(n){
  return line+(times?'~'+times.slice(0,n+1).map(t=>t.toString(36)).join('.'):'')+'!'+encodeURIComponent(JSON.stringify(names))
 }
 frame()
-let raw=''
-try{raw=snap?location.hash.slice(4):localStorage.getItem(key)||''}catch{saved=false}
-// Only local saves carry the lock. Older nonempty saves allow one undo.
-let stored=raw, locked=!snap&&raw.startsWith('locked:')
-if(locked) raw=raw.slice(7)
+// Preserve the v1 fragment and local save formats. Validate before touching storage.
+let stored='', locked=true, notice='', pending=null, local=null, invalidLocal=false
+try{stored=localStorage.getItem(key)||''}catch{saved=false}
 function stale(){
- if(snap||!saved)return false
+ if(!saved)return false
  try{if((localStorage.getItem(key)||'')!==stored){location.reload();return true}}
  catch{saved=false}
  return false
 }
 addEventListener('pageshow',e=>{if(e.persisted)stale()})
-addEventListener('storage',e=>{if(e.key===key)stale()})
-const split=raw.indexOf('!')
-if(split>=0){
- try{
- const pair=JSON.parse(decodeURIComponent(raw.slice(split+1)))
- if(Array.isArray(pair)&&pair.length===2&&pair.every(x=>typeof x==='string'&&x.trim()&&x.length<=32))names=pair
- }catch{}
- raw=raw.slice(0,split)
+addEventListener('storage',e=>{if(e.key===key||e.key===null)stale()})
+function decode(raw){
+ if(!raw||raw.length>41000)throw Error()
+ const split=raw.indexOf('!')
+ const pair=split<0?['White','Black']:JSON.parse(decodeURIComponent(raw.slice(split+1)))
+ if(!Array.isArray(pair)||pair.length!==2||!pair.every(n=>typeof n==='string'&&n.trim()&&n.length<=32))throw Error()
+ encodeURIComponent(JSON.stringify(pair))
+ const fields=(split<0?raw:raw.slice(0,split)).split('~')
+ if(fields.length>2)throw Error()
+ const line=fields[0]?fields[0].split('.'):[]
+ const clock=fields.length===2?fields[1].split('.').map(t=>/^[0-9a-z]{1,10}$/.test(t)?parseInt(t,36):NaN):null
+ if(clock&&(clock.length!==line.length+1||!clock.every((t,i)=>Number.isSafeInteger(t)&&t>0&&t<=Date.now()+300000&&(!i||t>=clock[i-1]))))throw Error()
+ const check=new Chess()
+ for(const code of line){
+  if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(code)||check.isGameOver())throw Error()
+  if(check.move({from:code.slice(0,2),to:code.slice(2,4),promotion:code[4]}).lan!==code)throw Error()
+ }
+ return {line,pair,clock,raw}
 }
-if(raw||snap){
- const [line,stamp]=raw.split('~')
- try{
-  if(raw.length>40000)throw Error()
-  if(line)for(const code of line.split('.')){
-   if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(code)||game.isGameOver())throw Error()
-   record({from:code.slice(0,2),to:code.slice(2,4),promotion:code[4]})
+function compare(a,b){
+ if(!a)return 'advance'
+ if(!a.pair.every((n,i)=>n.trim().toLowerCase()===b.pair[i].trim().toLowerCase()))return 'Different players or colors'
+ const common=Math.min(a.line.length,b.line.length)
+ for(let i=0;i<common;i++)if(a.line[i]!==b.line[i])return 'Different moves'
+ if(b.line.length<a.line.length)return 'older'
+ if(b.line.length===a.line.length)return 'equal'
+ // Independent games can have identical openings. Do not infer a match across clocks.
+ if(a.clock&&b.clock&&!a.clock.every((t,i)=>t===b.clock[i]))return 'Different game times'
+ return 'advance'
+}
+if(stored){
+ locked=stored.startsWith('locked:')
+ try{local=decode(locked?stored.slice(7):stored)}catch{invalidLocal=true}
+}
+function adopt(data){
+ if(stale())return false
+ const next='locked:'+data.raw
+ if(saved)try{localStorage.setItem(key,next);stored=next}catch{saved=false}
+ local=data;locked=true
+ return true
+}
+function clearLink(){history.replaceState(null,'',location.pathname)}
+function receive(){
+ let data
+ try{data=decode(location.hash.slice(4))}
+ catch{notice='Invalid link. No game changed.';clearLink();return}
+ const result=invalidLocal?'Unreadable local save':compare(local,data)
+ if(result==='advance'){
+  if(!adopt(data))return
+  notice='Board updated from link.'
+ }else if(result==='older')notice='Older link. Kept your latest position.'
+ else if(result==='equal')notice='Already up to date.'
+ else{
+  pending=data;snap=true
+  $('reason').textContent=result+'. Your saved game is unchanged. Viewing '+data.pair.join(' / ')+' after '+data.line.length+' half-moves.'
+  $('conflict').hidden=false
+  $('keep').onclick=()=>{clearLink();location.reload()}
+  $('replace').onclick=()=>{
+   if(!confirm('Replace your saved game with the linked game? This discards the saved position.'))return
+   if(adopt(data)&&saved){clearLink();location.reload()}
+   else $('reason').textContent='Could not replace the save. Reopen the link to try again.'
   }
- }catch{document.querySelector('main').innerHTML='<h1>CT Chess</h1><p>Invalid position.</p><a href="/experiments/ct-chess">My board</a>';throw Error('Invalid position')}
- const t=(stamp||'').split('.').map(x=>/^[a-z0-9]{1,10}$/.test(x)?parseInt(x,36):NaN)
- times=t.length===frames.length&&t.every((v,i)=>Number.isSafeInteger(v)&&v>0&&v<=Date.now()+300000&&(!i||v>=t[i-1]))?t:null
+  return
+ }
+ if(saved)clearLink()
+}
+if(incoming){
+ if(navigator.locks)await navigator.locks.request(key,receive)
+ else receive()
+}
+if(invalidLocal&&!pending){
+ document.querySelector('main').innerHTML='<p>Cannot read the saved game. It has been left untouched.</p>'
+ throw Error('Unreadable local game')
+}
+const initial=pending||local
+if(initial){
+ names=initial.pair;times=initial.clock
+ for(const code of initial.line)record({from:code.slice(0,2),to:code.slice(2,4),promotion:code[4]})
 }
 addEventListener('hashchange',()=>location.reload())
 const slider=$('seek')
@@ -3560,10 +3616,10 @@ function show(n,drag=false){
  if(review)$('hint').textContent='Reviewing · Select Latest to return to the final position.'
  else if(!saved&&!snap)$('hint').textContent='Storage unavailable · This game lasts only until reload.'
 }
-function refresh(){
+function refresh(write=true){
  const n=moves.length,span=times?times.at(-1)-times[0]:0
  $('wh').textContent='White · '+names[0];$('bh').textContent='Black · '+names[1]
- if(!snap&&started)try{stored=(locked?'locked:':'')+encode(n);localStorage.setItem(key,stored)}catch{saved=false}
+ if(write&&!snap&&started&&saved)try{const next=(locked?'locked:':'')+encode(n);localStorage.setItem(key,next);stored=next}catch{saved=false}
  positions=frames.map((_,i)=>span?(times[i]-times[0])/span:times?(i?1:0):i/(n||1))
  slider.disabled=!n
  $('ticks').replaceChildren();$('rows').replaceChildren()
@@ -3592,7 +3648,7 @@ slider.onkeydown=e=>{
  if(Object.hasOwn(targets,e.key)){e.preventDefault();show(Math.max(0,Math.min(moves.length,targets[e.key])))}
 }
 $('latest').onclick=()=>show(moves.length)
-let started=!!(snap||moves.length||split>=0)
+let started=!!initial
 function setup(){
  $('whiteName').value=names[0];$('blackName').value=names[1];$('names').showModal()
 }
@@ -3600,6 +3656,7 @@ $('names').oncancel=e=>{if(!started)e.preventDefault()}
 $('w').onclick=()=>{if(confirm('Reset this game? Starting a new game will clear the move history.'))setup()}
 $('players').onsubmit=e=>{
  e.preventDefault()
+ if(stale())return
  const inputs=[$('whiteName'),$('blackName')]
  for(const field of inputs)if(!field.value.trim()){field.focus();return}
  names=inputs.map(f=>f.value.trim())
@@ -3655,11 +3712,15 @@ function render(){
   tray.replaceChildren(icons)
  }
  title()
- $('seats').hidden=!!snap;$('resume').hidden=!snap
+ $('seats').hidden=!!snap;$('resume').hidden=true
 
  $('copy').hidden=false;$('share').hidden=false
- message='CT Chess · '+s.caption+' · '+s.status
- $('hint').textContent=snap?'Read-only position · Open My board to play locally':s.over?'Game over':selection?selection+' selected · Tap destination':'Tap a piece, then its destination.'
+ const last=moves[cursor-1]
+ const piece={p:'Pawn',n:'Knight',b:'Bishop',r:'Rook',q:'Queen',k:'King'}
+ message=last?names[last.color==='w'?0:1]+
+  ' moves '+piece[last.piece].toLowerCase()+' to '+last.to.toUpperCase()+
+  (last.promotion?' and promotes to '+piece[last.promotion].toLowerCase():''):'Starting position'
+ $('hint').textContent=snap?'Linked position · Read only until you choose':s.over?'Game over':selection?selection+' selected · Tap destination':'Tap a piece, then its destination.'
 }
 function link(){
  // Only the last move and its starting position go to the renderer.
@@ -3684,4 +3745,8 @@ $('share').onclick=async()=>{
  try{await navigator.share({text:message,url:link()});done('Position shared.')}
  catch(e){if(e.name!=='AbortError')copyMove()}
 }
-refresh();if(started)welcome();else setup();</script></html>
+refresh(false)
+if(!started)setup()
+else if(!incoming)welcome()
+if(notice&&saved)$('hint').textContent=notice
+if(notice&&!started)$('setup').textContent=notice+' New game'</script></html>
