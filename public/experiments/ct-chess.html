@@ -76,9 +76,9 @@ dialog button{border-radius:25px;background:#183a31;color:white;padding:11px 20p
 @container(max-width:490px){.panel{flex-direction:column;align-items:stretch;gap:8px}footer{align-self:flex-end}h1{font-size:25px}}
 @media(max-height:690px){article{padding-top:0}.portfolio{padding-block:3px}.portfolio a{padding-block:4px}.panel{gap:4px}}
 </style>
-<header class=portfolio><a class=brand href="https://thiagosilvino.com/" aria-label="Thiago Rocha Silvino">Thiago<span><b>Rocha </b></span>Silvino</a><nav aria-label="Main"><a href="https://thiagosilvino.com/#work" data-label="Work">Work</a><a href="https://thiagosilvino.com/about" data-label="About">About</a><a href="https://thiagosilvino.com/readingroom" data-label="Reading Room">Reading Room</a><a href="https://thiagosilvino.com/toolindex" data-label="Tools">Tools</a></nav></header>
+<header class=portfolio><a class=brand href="https://thiagosilvino.com/" aria-label="Thiago Rocha Silvino">Thiago<span><b>Rocha </b></span>Silvino</a></header>
 <dialog id=names aria-labelledby=setup><form id=players><h2 id=setup>New game</h2><label>White <input required maxlength=32 id=whiteName placeholder="Name" ></label><label>Black <input required maxlength=32 id=blackName placeholder="Name" ></label><button>Start game</button></form></dialog>
-<main><article><div class=panel><h1 id=turn aria-live=polite></h1><footer><div id=seats><button id=w title="Reset" aria-label="Reset"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7 M4 4v6h6"/></svg></button> <button id=b title="Undo" aria-label="Undo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M9 5l-6 6 6 6 M3 11h11a6 6 0 0 1 6 6v2"/></svg></button></div><a hidden id=resume href="/experiments/ct-chess">My board →</a><div><button id=copy title="Copy move and link" aria-label="Copy move and link"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4a2 2 0 0 1-2-2V5a3 3 0 0 1 3-3h9a2 2 0 0 1 2 2v1"/></svg></button> <button id=share hidden>Share</button></div></footer></div><div class=playfield><div class=tray id=topTray></div><div id=board></div><div class=tray id=bottomTray></div></div><div id=rail><div id=ticks aria-hidden=true></div><input id=seek type=range min=0 max=1 step=any value=1 aria-label="Replay moves"></div>
+<main><article><div class=panel><h1 id=turn aria-live=polite></h1><footer><div id=seats><button id=w title="Reset" aria-label="Reset"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7 M4 4v6h6"/></svg></button> </div><a hidden id=resume href="/experiments/ct-chess">My board →</a><div><button id=copy title="Copy move and link" aria-label="Copy move and link"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4a2 2 0 0 1-2-2V5a3 3 0 0 1 3-3h9a2 2 0 0 1 2 2v1"/></svg></button> <button id=share hidden>Share</button></div></footer></div><div class=playfield><div class=tray id=topTray></div><div id=board></div><div class=tray id=bottomTray></div></div><div id=rail><div id=ticks aria-hidden=true></div><input id=seek type=range min=0 max=1 step=any value=1 aria-label="Replay moves"></div>
 <div id=meta><span id=progress></span><button id=latest>Latest →</button></div>
 
 <p role=status id=hint></p><p style="margin-top:5px;font-size:12px">Saved in this browser only. Anyone with the link can see both names and replay the shared moves. No live sync.</p></article><table><caption>Move history</caption><thead><tr><th>#</th><th id=wh></th><th id=bh></th></tr></thead><tbody id=rows></tbody></table></main>
@@ -3540,7 +3540,7 @@ function show(n,drag=false){
  if(!drag)slider.value=review?positions[n]:1
  slider.setAttribute('aria-valuetext',n+' of '+total+' · '+s.caption)
  $('latest').disabled=!review
- $('w').disabled=review;$('b').disabled=review||!total
+ $('w').disabled=review
  $('progress').textContent=n+' / '+total+(times?(total&&times.at(-1)===times[0]?' · simultaneous':review?' · Replay':' · Latest'):' · Untimed')
  $('rows').querySelector('[aria-current]')?.removeAttribute('aria-current')
  if(n)$('ply'+n).setAttribute('aria-current','step')
@@ -3593,7 +3593,6 @@ $('players').onsubmit=e=>{
  names=inputs.map(f=>f.value.trim())
  started=true;game.reset();frames.length=moves.length=0;times=[Date.now()];frame();$('names').close();refresh();welcome()
 }
-$('b').onclick=()=>{if(moves.length){game.undo();moves.pop();frames.pop();times?.pop();refresh()}}
 async function tap(q,p){
  if(snap||cursor!==moves.length||s.over)return
  if(s.role!==s.turn){$('hint').textContent='Switch seats to play '+(s.turn==='w'?'White':'Black')+'.';return}
