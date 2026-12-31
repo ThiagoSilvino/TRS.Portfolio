@@ -78,7 +78,7 @@ dialog button{border-radius:25px;background:#183a31;color:white;padding:11px 20p
 </style>
 <header class=portfolio><a class=brand href="https://thiagosilvino.com/" aria-label="Thiago Rocha Silvino">Thiago<span><b>Rocha </b></span>Silvino</a></header>
 <dialog id=names aria-labelledby=setup><form id=players><h2 id=setup>New game</h2><label>White <input required maxlength=32 id=whiteName placeholder="Name" ></label><label>Black <input required maxlength=32 id=blackName placeholder="Name" ></label><button>Start game</button></form></dialog>
-<main><article><div class=panel><h1 id=turn aria-live=polite></h1><footer><div id=seats><button id=w title="Reset" aria-label="Reset"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7 M4 4v6h6"/></svg></button> </div><a hidden id=resume href="/experiments/ct-chess">My board →</a><div><button id=copy title="Copy move and link" aria-label="Copy move and link"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4a2 2 0 0 1-2-2V5a3 3 0 0 1 3-3h9a2 2 0 0 1 2 2v1"/></svg></button> <button id=share hidden>Share</button></div></footer></div><div class=playfield><div class=tray id=topTray></div><div id=board></div><div class=tray id=bottomTray></div></div><div id=rail><div id=ticks aria-hidden=true></div><input id=seek type=range min=0 max=1 step=any value=1 aria-label="Replay moves"></div>
+<main><article><div class=panel><h1 id=turn aria-live=polite></h1><footer><div id=seats><button id=w title="Reset" aria-label="Reset"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7 M4 4v6h6"/></svg></button> <button id=b disabled title="Undo" aria-label="Undo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M9 5l-6 6 6 6 M3 11h11a6 6 0 0 1 6 6v2"/></svg></button></div><a hidden id=resume href="/experiments/ct-chess">My board →</a><div><button id=copy title="Copy move and link" aria-label="Copy move and link"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4a2 2 0 0 1-2-2V5a3 3 0 0 1 3-3h9a2 2 0 0 1 2 2v1"/></svg></button> <button id=share hidden>Share</button></div></footer></div><div class=playfield><div class=tray id=topTray></div><div id=board></div><div class=tray id=bottomTray></div></div><div id=rail><div id=ticks aria-hidden=true></div><input id=seek type=range min=0 max=1 step=any value=1 aria-label="Replay moves"></div>
 <div id=meta><span id=progress></span><button id=latest>Latest →</button></div>
 
 <p role=status id=hint></p><p style="margin-top:5px;font-size:12px">Saved in this browser only. Anyone with the link can see both names and replay the shared moves. No live sync.</p></article><table><caption>Move history</caption><thead><tr><th>#</th><th id=wh></th><th id=bh></th></tr></thead><tbody id=rows></tbody></table></main>
@@ -3512,6 +3512,17 @@ function encode(n){
 frame()
 let raw=''
 try{raw=snap?location.hash.slice(4):localStorage.getItem(key)||''}catch{saved=false}
+// Only local saves carry the lock. Older nonempty saves allow one undo.
+let stored=raw, locked=!snap&&raw.startsWith('locked:')
+if(locked) raw=raw.slice(7)
+function stale(){
+ if(snap||!saved)return false
+ try{if((localStorage.getItem(key)||'')!==stored){location.reload();return true}}
+ catch{saved=false}
+ return false
+}
+addEventListener('pageshow',e=>{if(e.persisted)stale()})
+addEventListener('storage',e=>{if(e.key===key)stale()})
 const split=raw.indexOf('!')
 if(split>=0){
  try{
@@ -3541,6 +3552,7 @@ function show(n,drag=false){
  slider.setAttribute('aria-valuetext',n+' of '+total+' · '+s.caption)
  $('latest').disabled=!review
  $('w').disabled=review
+ $('b').disabled=snap||review||locked||!total
  $('progress').textContent=n+' / '+total+(times?(total&&times.at(-1)===times[0]?' · simultaneous':review?' · Replay':' · Latest'):' · Untimed')
  $('rows').querySelector('[aria-current]')?.removeAttribute('aria-current')
  if(n)$('ply'+n).setAttribute('aria-current','step')
@@ -3551,7 +3563,7 @@ function show(n,drag=false){
 function refresh(){
  const n=moves.length,span=times?times.at(-1)-times[0]:0
  $('wh').textContent='White · '+names[0];$('bh').textContent='Black · '+names[1]
- if(!snap&&started)try{localStorage.setItem(key,encode(n))}catch{saved=false}
+ if(!snap&&started)try{stored=(locked?'locked:':'')+encode(n);localStorage.setItem(key,stored)}catch{saved=false}
  positions=frames.map((_,i)=>span?(times[i]-times[0])/span:times?(i?1:0):i/(n||1))
  slider.disabled=!n
  $('ticks').replaceChildren();$('rows').replaceChildren()
@@ -3591,7 +3603,16 @@ $('players').onsubmit=e=>{
  const inputs=[$('whiteName'),$('blackName')]
  for(const field of inputs)if(!field.value.trim()){field.focus();return}
  names=inputs.map(f=>f.value.trim())
- started=true;game.reset();frames.length=moves.length=0;times=[Date.now()];frame();$('names').close();refresh();welcome()
+ started=true;locked=true;game.reset();frames.length=moves.length=0;times=[Date.now()];frame();$('names').close();refresh();welcome()
+}
+$('b').onclick=()=>{
+ if(snap||locked||cursor!==moves.length||!moves.length||stale())return
+ locked=true
+ game.undo()
+ moves.pop()
+ frames.pop()
+ times?.pop()
+ refresh()
 }
 async function tap(q,p){
  if(snap||cursor!==moves.length||s.over)return
@@ -3601,7 +3622,8 @@ async function tap(q,p){
  let promotion='q'
  if(s.board.find(x=>x?.square===selection)?.type==='p'&&/[18]$/.test(q)){
  promotion=prompt('Promote to Q, R, B or N','Q')?.toLowerCase();if(!/^[qrbn]$/.test(promotion))return}
- try{record({from:selection,to:q,promotion});const now=Date.now();if(times&&now>=times.at(-1))times.push(now);else times=null}catch{$('hint').textContent='Illegal move. Try again.';return}
+ if(stale())return
+ try{record({from:selection,to:q,promotion});locked=false;const now=Date.now();if(times&&now>=times.at(-1))times.push(now);else times=null}catch{$('hint').textContent='Illegal move. Try again.';return}
  await refresh();$('share').classList.add('ready');$(q).focus({preventScroll:true})
 }
 function render(){
