@@ -6,6 +6,7 @@ const nextConfig = {
   },
   async rewrites() {
     return [
+      { source: '/experiments/ct-chess/s/:card', destination: '/api/ct-card?card=:card' },
       { source: '/experiments/ct-chess', destination: '/experiments/ct-chess.html' },
       { source: '/tasteindex', destination: '/tasteindex/index.html' },
       { source: '/toolindex', destination: '/tools.html' },

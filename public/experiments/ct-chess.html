@@ -3661,7 +3661,17 @@ function render(){
  message='CT Chess · '+s.caption+' · '+s.status
  $('hint').textContent=snap?'Read-only position · Open My board to play locally':s.over?'Game over':selection?selection+' selected · Tap destination':'Tap a piece, then its destination.'
 }
-function link(){return 'https://thiagosilvino.com/experiments/ct-chess#v1='+encode(cursor)}
+function link(){
+ // Only the last move and its starting position go to the renderer.
+ const m=moves[cursor-1]
+ let card='start'
+ if(m){
+  const pair=names.map(n=>n.trim().toLowerCase()).join('/')
+  const cast=pair==='chris/thiago'?'c':pair==='thiago/chris'?'t':'g'
+  card=cast+'-'+m.lan+'-'+btoa(m.before).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+ }
+ return 'https://thiagosilvino.com/experiments/ct-chess/s/v1-'+card+'#v1='+encode(cursor)
+}
 function done(note){$('share').classList.remove('ready');$('hint').textContent=note}
 async function copyMove(){
  const full=message+'\n'+link()
